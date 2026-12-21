@@ -1,67 +1,126 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+<html lang="ur" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart AI</title>
 <style>
-body{margin:0;font-family:Arial;background:#fff;height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #eee;font-weight:bold;font-size:18px}
-#side{position:fixed;left:-260px;top:0;width:250px;height:100%;background:#f9f9f9;z-index:9;padding:15px;transition:.3s;overflow:auto}
-#side.open{left:0}
+body{margin:0;font-family:Arial;background:#fff;color:#000;height:100vh;display:flex;flex-direction:column}
+body.dark{background:#212121;color:#fff}
+body.dark .msg.me{background:#303030}
+body.dark #q{background:#303030;color:#fff;border-color:#444}
+header{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #8883;font-weight:bold;font-size:18px}
+header button{border:1px solid #ddd;background:transparent;color:inherit;border-radius:16px;padding:6px 10px}
+#side{position:fixed;right:-270px;top:0;width:255px;height:100%;background:#f9f9f9;color:#000;z-index:9;padding:15px;transition:.3s;overflow:auto}
+#side.open{right:0}
 .chatItem{padding:11px;background:#fff;border-radius:10px;margin:7px 0;cursor:pointer}
 .newBtn{width:100%;padding:13px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:bold}
-#home{text-align:center;padding:35px 20px}
-h1{font-size:30px}
-.chip{display:inline-block;border:1px solid #ddd;border-radius:20px;padding:9px 14px;margin:5px;cursor:pointer;background:#fff}
+.del{width:100%;padding:11px;background:#fff;color:red;border:1px solid #ddd;border-radius:12px}
+#home{text-align:center;padding:28px 18px}
+.chip{display:inline-block;border:1px solid #ddd;border-radius:20px;padding:9px 14px;margin:5px;cursor:pointer}
 #chat{flex:1;overflow:auto;padding:15px}
-.msg{padding:11px 15px;margin:9px 0;border-radius:18px;max-width:84%;white-space:pre-wrap;line-height:1.5}
-.me{background:#f0f0f0;margin-left:auto}
-.ai{background:#fff}
-.copy{font-size:12px;color:#888;cursor:pointer;margin-left:10px}
-.bar{display:flex;gap:8px;padding:12px}
-#q{flex:1;padding:15px;border-radius:28px;border:1px solid #ddd;font-size:16px}
-#send{background:#000;color:#fff;border:0;width:50px;border-radius:50%;font-size:19px}
-#key{margin:10px 15px 0;padding:10px;border-radius:12px;border:1px solid #ddd}
+.msg{padding:11px 15px;margin:9px 0;border-radius:18px;max-width:84%;white-space:pre-wrap;line-height:1.8;font-size:17px}
+.me{background:#f0f0f0;margin-right:auto}
+.msg img{max-width:100%;border-radius:14px}
+.act{font-size:14px;color:#888;cursor:pointer;margin:0 6px}
+#tools{display:none;padding:8px;gap:6px;flex-wrap:wrap}
+#tools button{padding:9px 12px;border-radius:18px;border:1px solid #ddd;background:#fff}
+.bar{display:flex;gap:7px;padding:12px;align-items:center}
+#q{flex:1;padding:15px;border-radius:28px;border:1px solid #ddd;font-size:17px;min-width:0}
+.round{border:0;width:48px;height:48px;border-radius:50%;font-size:19px;background:#f0f0f0;flex:none}
+#send{background:#000;color:#fff}
 </style></head><body>
-<div id="side">
-<button class="newBtn" onclick="newChat()">+ New Chat</button>
-<h3>History</h3><div id="list"></div>
-</div>
-<header><span onclick="toggleSide()" style="cursor:pointer;font-size:23px">☰</span> Smart AI <span style="color:#888;font-size:13px">▼</span></header>
-<input id="key" placeholder="Gemini API Key yahan lagayein">
-<div id="home"><h1>How can we help you?</h1>
-<div class="chip" onclick="ask(this.innerText)">💡 Idea do</div>
-<div class="chip" onclick="ask(this.innerText)">✍️ Kuch likh do</div>
-<div class="chip" onclick="ask(this.innerText)">📚 Parhai mein madad</div>
-<div class="chip" onclick="ask(this.innerText)">💰 Online earning</div>
+<div id="side"><button class="newBtn" id="newBtn" onclick="newChat()">+ نئی بات چیت</button>
+<h3 id="histT">پرانی بات چیت</h3><div id="list"></div>
+<button class="del" id="delBtn" onclick="delAll()">🗑 ساری ہسٹری مٹاؤ</button></div>
+<header><span onclick="toggleSide()" style="cursor:pointer;font-size:23px">☰</span>
+<span id="title">سمارٹ اے آئی ▼</span><span style="flex:1"></span>
+<button onclick="setLang()">اردو | English</button>
+<button onclick="document.body.classList.toggle('dark')">🌙</button></header>
+<div id="home"><h1 id="hello">میں آپ کی کیا مدد کروں؟</h1>
+<div class="chip" onclick="ask(this.innerText)">💰 آن لائن کمائی کے طریقے بتاؤ</div>
+<div class="chip" onclick="ask(lang=='ur'?'پہاڑ اور جھیل کی تصویر بناؤ':'Create image of mountain and lake')">🎨 <span id="chipImg">تصویر بناؤ</span></div>
+<div class="chip" onclick="document.getElementById('file').click()">📷 <span id="chipEdit">فوٹو ایڈٹ کرو</span></div>
 </div>
 <div id="chat"></div>
-<div class="bar"><input id="q" placeholder="Message Smart AI..." onkeydown="if(event.key=='Enter')send()"><button id="send" onclick="send()">↑</button></div>
+<div id="tools">
+<button onclick="setFilter('grayscale(1)')">⚫ کالا سفید</button>
+<button onclick="setFilter('saturate(2) contrast(1.2)')">🌈 رنگ تیز</button>
+<button onclick="setFilter('sepia(1)')">🟤 پرانی فوٹو</button>
+<button onclick="setFilter('brightness(1.3)')">☀️ روشنی</button>
+<button onclick="downloadPhoto()">⬇️ ڈاؤن لوڈ</button>
+<button onclick="makeVideo()">🎬 5 سیکنڈ ویڈیو</button>
+</div>
+<div class="bar">
+<button class="round" onclick="document.getElementById('file').click()">+</button>
+<input type="file" id="file" accept="image/*" hidden onchange="uploadPhoto(event)">
+<input id="q" placeholder="سمارٹ اے آئی کو لکھیں..." onkeydown="if(event.key=='Enter')send()">
+<button class="round" onclick="mic()">🎤</button>
+<button class="round" id="send" onclick="send()">↑</button></div>
 <script>
-let history=[],all=JSON.parse(localStorage.getItem('chats')||'[]');
-const chat=document.getElementById('chat'),keyBox=document.getElementById('key');
-keyBox.value=localStorage.getItem('key')||'';
-function toggleSide(){document.getElementById('side').classList.toggle('open');showList();}
-function showList(){document.getElementById('list').innerHTML=all.map((c,i)=>'<div class="chatItem" onclick="openChat('+i+')">'+c.title+'</div>').join('')||'Abhi koi chat nahi';}
-function newChat(){history=[];chat.innerHTML='';document.getElementById('home').style.display='block';toggleSide();}
-function openChat(i){history=all[i].history;chat.innerHTML='';document.getElementById('home').style.display='none';
-history.forEach(m=>add(m.parts[0].text,m.role=='user'?'me':'ai'));toggleSide();}
-function ask(t){document.getElementById('q').value=t;send();}
+let lang='ur',lastQ='';
+let history=[{role:'system',content:'Tum Smart AI ho. User jis zuban mein sawal kare usi zuban aur usi script mein asaan jawab do.'}];
+let all=JSON.parse(localStorage.getItem('chats')||'[]'),curImg=null,curFilter='none';
+const chat=document.getElementById('chat'),qBox=document.getElementById('q');
+function setLang(){lang=lang=='ur'?'en':'ur';let ur=lang=='ur';
+document.documentElement.dir=ur?'rtl':'ltr';
+title.textContent=ur?'سمارٹ اے آئی ▼':'Smart AI ▼';
+hello.textContent=ur?'میں آپ کی کیا مدد کروں؟':'How can I help you?';
+newBtn.textContent=ur?'+ نئی بات چیت':'+ New Chat';
+histT.textContent=ur?'پرانی بات چیت':'History';
+delBtn.textContent=ur?'🗑 ساری ہسٹری مٹاؤ':'🗑 Delete all history';
+chipImg.textContent=ur?'تصویر بناؤ':'Create image';
+chipEdit.textContent=ur?'فوٹو ایڈٹ کرو':'Edit photo';
+qBox.placeholder=ur?'سمارٹ اے آئی کو لکھیں...':'Message Smart AI...';}
+function toggleSide(){side.classList.toggle('open');
+list.innerHTML=all.map((c,i)=>'<div class="chatItem" onclick="openChat('+i+')">'+c.title+'</div>').join('')||(lang=='ur'?'ابھی کچھ نہیں':'Nothing yet');}
+function delAll(){all=[];localStorage.removeItem('chats');toggleSide();}
+function newChat(){history=history.slice(0,1);chat.innerHTML='';home.style.display='block';tools.style.display='none';toggleSide();}
+function openChat(i){history=all[i].history;chat.innerHTML='';home.style.display='none';
+history.slice(1).forEach(m=>add(m.content,m.role=='user'?'me':'ai'));toggleSide();}
+function ask(t){qBox.value=t;send();}
+function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){alert('Chrome kholein');return;}
+let r=new R();r.lang=lang=='ur'?'ur-PK':'en-US';r.onresult=e=>{qBox.value=e.results[0][0].transcript;send();};r.start();}
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang=lang=='ur'?'ur-PK':'en-US';speechSynthesis.speak(u);}
 function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;
-if(c=='ai'){let s=document.createElement('span');s.className='copy';s.textContent='📋 Copy';
-s.onclick=()=>navigator.clipboard.writeText(t);d.appendChild(s);}
+if(c=='ai'){let b=document.createElement('div');
+b.innerHTML='<span class="act">📋 Copy</span><span class="act">🔊 Suno</span><span class="act">🔄 Dobara</span>';
+b.children[0].onclick=()=>navigator.clipboard.writeText(t);
+b.children[1].onclick=()=>speak(t);
+b.children[2].onclick=()=>{qBox.value=lastQ;send();};
+d.appendChild(b);}
 chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
-async function send(){
-let q=document.getElementById('q').value.trim(),key=keyBox.value.trim();
-if(!q)return;if(!key){alert('Pehle API Key lagayein');return;}
-localStorage.setItem('key',key);document.getElementById('home').style.display='none';
-add(q,'me');document.getElementById('q').value='';
-history.push({role:'user',parts:[{text:q}]});
-let w=add('● ● ●','ai');
-try{
-let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:history})});
-let data=await r.json(),ans=data.candidates[0].content.parts[0].text;
-w.remove();add(ans,'ai');history.push({role:'model',parts:[{text:ans}]});
+function addPhoto(src){let d=document.createElement('div');d.className='msg ai';
+let im=document.createElement('img');im.src=src;im.crossOrigin='anonymous';
+im.onload=()=>{curImg=im;tools.style.display='flex';};
+d.appendChild(im);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return im;}
+function uploadPhoto(e){let f=e.target.files[0];if(!f)return;home.style.display='none';
+add(lang=='ur'?'فوٹو لگ گئی، نیچے سے ایڈٹ کریں 👇':'Photo added, edit below 👇','me');
+addPhoto(URL.createObjectURL(f));}
+function setFilter(f){curFilter=f;if(curImg)curImg.style.filter=f;}
+function downloadPhoto(){if(!curImg)return;let c=document.createElement('canvas');
+c.width=curImg.naturalWidth;c.height=curImg.naturalHeight;let x=c.getContext('2d');
+x.filter=curFilter;x.drawImage(curImg,0,0);let a=document.createElement('a');
+a.download='smart-ai-photo.png';a.href=c.toDataURL();a.click();}
+function makeVideo(){if(!curImg){alert('Pehle photo lagayein');return;}
+let c=document.createElement('canvas');c.width=720;c.height=720;let x=c.getContext('2d');
+let rec=new MediaRecorder(c.captureStream(30),{mimeType:'video/webm'}),chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{let a=document.createElement('a');a.download='smart-ai-5sec.webm';
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.click();
+add('ویڈیو بن گئی 🎬','ai');};
+add('5 سیکنڈ ویڈیو بن رہی ہے...','ai');rec.start();let start=Date.now();
+(function draw(){let t=(Date.now()-start)/5000;if(t>=1){rec.stop();return;}
+let s=1+t*0.25,w=720*s;x.filter=curFilter;
+x.drawImage(curImg,(720-w)/2,(720-w)/2,w,w);requestAnimationFrame(draw);})();}
+async function send(){let q=qBox.value.trim();if(!q)return;lastQ=q;
+home.style.display='none';add(q,'me');qBox.value='';
+if(/(تصویر|فوٹو|tasveer|photo|image|picture)/i.test(q)&&/(بناؤ|بنا|banao|create|make|draw)/i.test(q)){
+let w=add('تصویر بن رہی ہے... 🎨','ai');
+let im=addPhoto('https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width=1024&height=1024&nologo=true');
+im.onload=()=>{curImg=im;tools.style.display='flex';w.remove();};return;}
+history.push({role:'user',content:q});let w=add('● ● ●','ai');
+try{let r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,model:'openai'})});
+let ans=await r.text();w.remove();add(ans,'ai');history.push({role:'assistant',content:ans});
 all.unshift({title:q.slice(0,28),history:history});localStorage.setItem('chats',JSON.stringify(all.slice(0,20)));
-}catch(e){w.textContent='Galti ho gayi, API Key check karein.';}
-}
+}catch(e){w.textContent='انٹرنیٹ چیک کر کے پھر کوشش کریں۔';}}
 </script></body></html>

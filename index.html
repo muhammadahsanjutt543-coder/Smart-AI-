@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart AI</title>
+<style>
+body{margin:0;font-family:Arial;background:#fff;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #eee;font-weight:bold;font-size:18px}
+#side{position:fixed;left:-260px;top:0;width:250px;height:100%;background:#f9f9f9;z-index:9;padding:15px;transition:.3s;overflow:auto}
+#side.open{left:0}
+.chatItem{padding:11px;background:#fff;border-radius:10px;margin:7px 0;cursor:pointer}
+.newBtn{width:100%;padding:13px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:bold}
+#home{text-align:center;padding:35px 20px}
+h1{font-size:30px}
+.chip{display:inline-block;border:1px solid #ddd;border-radius:20px;padding:9px 14px;margin:5px;cursor:pointer;background:#fff}
+#chat{flex:1;overflow:auto;padding:15px}
+.msg{padding:11px 15px;margin:9px 0;border-radius:18px;max-width:84%;white-space:pre-wrap;line-height:1.5}
+.me{background:#f0f0f0;margin-left:auto}
+.ai{background:#fff}
+.copy{font-size:12px;color:#888;cursor:pointer;margin-left:10px}
+.bar{display:flex;gap:8px;padding:12px}
+#q{flex:1;padding:15px;border-radius:28px;border:1px solid #ddd;font-size:16px}
+#send{background:#000;color:#fff;border:0;width:50px;border-radius:50%;font-size:19px}
+#key{margin:10px 15px 0;padding:10px;border-radius:12px;border:1px solid #ddd}
+</style></head><body>
+<div id="side">
+<button class="newBtn" onclick="newChat()">+ New Chat</button>
+<h3>History</h3><div id="list"></div>
+</div>
+<header><span onclick="toggleSide()" style="cursor:pointer;font-size:23px">☰</span> Smart AI <span style="color:#888;font-size:13px">▼</span></header>
+<input id="key" placeholder="Gemini API Key yahan lagayein">
+<div id="home"><h1>How can we help you?</h1>
+<div class="chip" onclick="ask(this.innerText)">💡 Idea do</div>
+<div class="chip" onclick="ask(this.innerText)">✍️ Kuch likh do</div>
+<div class="chip" onclick="ask(this.innerText)">📚 Parhai mein madad</div>
+<div class="chip" onclick="ask(this.innerText)">💰 Online earning</div>
+</div>
+<div id="chat"></div>
+<div class="bar"><input id="q" placeholder="Message Smart AI..." onkeydown="if(event.key=='Enter')send()"><button id="send" onclick="send()">↑</button></div>
+<script>
+let history=[],all=JSON.parse(localStorage.getItem('chats')||'[]');
+const chat=document.getElementById('chat'),keyBox=document.getElementById('key');
+keyBox.value=localStorage.getItem('key')||'';
+function toggleSide(){document.getElementById('side').classList.toggle('open');showList();}
+function showList(){document.getElementById('list').innerHTML=all.map((c,i)=>'<div class="chatItem" onclick="openChat('+i+')">'+c.title+'</div>').join('')||'Abhi koi chat nahi';}
+function newChat(){history=[];chat.innerHTML='';document.getElementById('home').style.display='block';toggleSide();}
+function openChat(i){history=all[i].history;chat.innerHTML='';document.getElementById('home').style.display='none';
+history.forEach(m=>add(m.parts[0].text,m.role=='user'?'me':'ai'));toggleSide();}
+function ask(t){document.getElementById('q').value=t;send();}
+function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;
+if(c=='ai'){let s=document.createElement('span');s.className='copy';s.textContent='📋 Copy';
+s.onclick=()=>navigator.clipboard.writeText(t);d.appendChild(s);}
+chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+async function send(){
+let q=document.getElementById('q').value.trim(),key=keyBox.value.trim();
+if(!q)return;if(!key){alert('Pehle API Key lagayein');return;}
+localStorage.setItem('key',key);document.getElementById('home').style.display='none';
+add(q,'me');document.getElementById('q').value='';
+history.push({role:'user',parts:[{text:q}]});
+let w=add('● ● ●','ai');
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:history})});
+let data=await r.json(),ans=data.candidates[0].content.parts[0].text;
+w.remove();add(ans,'ai');history.push({role:'model',parts:[{text:ans}]});
+all.unshift({title:q.slice(0,28),history:history});localStorage.setItem('chats',JSON.stringify(all.slice(0,20)));
+}catch(e){w.textContent='Galti ho gayi, API Key check karein.';}
+}
+</script></body></html>

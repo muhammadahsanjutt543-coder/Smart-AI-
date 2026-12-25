@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+OCTYPE html>
 <html lang="ur" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart AI</title>
@@ -108,22 +108,3 @@ rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{let a=document.createElement('a');a.download='smart-ai-5sec.webm';
 a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.click();
 add('ویڈیو بن گئی 🎬','ai');};
-add('5 سیکنڈ ویڈیو بن رہی ہے...','ai');rec.start();let start=Date.now();
-(function draw(){let t=(Date.now()-start)/5000;if(t>=1){rec.stop();return;}
-let s=1+t*0.25,w=720*s;x.filter=curFilter;
-x.drawImage(curImg,(720-w)/2,(720-w)/2,w,w);requestAnimationFrame(draw);})();}
-async function send(){let q=qBox.value.trim();if(!q)return;lastQ=q;
-home.style.display='none';add(q,'me');qBox.value='';
-if(/(تصویر|فوٹو|tasveer|photo|image|picture)/i.test(q)&&/(بناؤ|بنا|banao|create|make|draw)/i.test(q)){
-let w=add('تصویر بن رہی ہے... 🎨','ai');
-let im=addPhoto('https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width=1024&height=1024&nologo=true');
-im.onload=()=>{curImg=im;tools.style.display='flex';w.remove();};return;}
-history.push({role:'user',content:q});let w=add('● ● ●','ai');
-try{let key=localStorage.getItem('pkey');
-if(!key){key=prompt('Apni sk_ wali Pollinations key paste karo');if(key)localStorage.setItem('pkey',key.trim());}
-let r=await fetch('https://gen.pollinations.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({messages:history,model:'openai'})});
-let d=await r.json();if(!d.choices)throw 0;
-let ans=d.choices[0].message.content;w.remove();add(ans,'ai');history.push({role:'assistant',content:ans});
-all.unshift({title:q.slice(0,28),history:history});localStorage.setItem('chats',JSON.stringify(all.slice(0,20)));
-}catch(e){localStorage.removeItem('pkey');w.textContent='Key ya internet check kar ke phir koshish karein.';}}
-</script></body></html>
